@@ -1,0 +1,24 @@
+# Arquivo: app-backend/.github/workflows/ci-pipeline.yml
+name: CI Pipeline da Aplicação
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # Job local (ex: build ou teste unitário rápido)
+  unit-test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Rodando testes unitários locais..."
+
+  # Job que chama o workflow reutilizável
+  security:
+    needs: unit-test # Opcional: só roda se o teste passar
+    # SINTAXE: usuario-ou-org/nome-do-repo/caminho-do-arquivo@referencia
+    uses: reivson/ops-workflows/.github/workflows/security-audit.yml@main
+    with:
+      log_level: 'debug' # Passando o input definido no passo 1
+    secrets: inherit # Passa automaticamente as secrets do repo atual para o chamado
